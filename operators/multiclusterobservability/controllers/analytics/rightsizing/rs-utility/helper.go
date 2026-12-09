@@ -17,16 +17,17 @@ func IsPlatformFeatureConfigured(mco *mcov1beta2.MultiClusterObservability) bool
 
 // RightSizingFlags are the right-sizing enabled flags of the MCO CR.
 type RightSizingFlags struct {
-	Namespace, Virtualization, Workload, Pod bool
+	Namespace, Virtualization, Workload, Pod, GPU bool
 }
 
 // AnyEnabled reports whether any right-sizing feature is on.
 func (f RightSizingFlags) AnyEnabled() bool {
-	return f.Namespace || f.Virtualization || f.Workload || f.Pod
+	return f.Namespace || f.Virtualization || f.Workload || f.Pod || f.GPU
 }
 
 // RightSizingFlagsWithDefaults reads the flags from the raw MCO CR: omitted namespace and virtualization flags are on,
-// omitted workload and pod flags follow namespace. found reports which flags the CR sets.
+// omitted workload and pod flags follow namespace, and an omitted GPU flag stays off.
+// found reports which flags the CR sets.
 func RightSizingFlagsWithDefaults(u *unstructured.Unstructured) (flags, found RightSizingFlags) {
 	enabled := func(field string) (bool, bool) {
 		value, ok, _ := unstructured.NestedBool(u.Object, "spec", "capabilities", "platform", "analytics", field, "enabled")
@@ -36,6 +37,7 @@ func RightSizingFlagsWithDefaults(u *unstructured.Unstructured) (flags, found Ri
 	virt, virtFound := enabled("virtualizationRightSizingRecommendation")
 	workload, workloadFound := enabled("workloadRightSizingRecommendation")
 	pod, podFound := enabled("podRightSizingRecommendation")
+	gpu, gpuFound := enabled("gpuRightSizingRecommendation")
 	flags.Namespace = !nsFound || ns
 	flags.Virtualization = !virtFound || virt
 	// Omitted workload and pod follow namespace, so a hub with namespace off does not get them turned on.
@@ -45,6 +47,8 @@ func RightSizingFlagsWithDefaults(u *unstructured.Unstructured) (flags, found Ri
 	if !podFound {
 		pod = flags.Namespace
 	}
-	flags.Workload, flags.Pod = workload, pod
-	return flags, RightSizingFlags{Namespace: nsFound, Virtualization: virtFound, Workload: workloadFound, Pod: podFound}
+	// GPU stays off unless the CR sets it. Recording GPU rules on every spoke
+	// is only useful where accelerators are installed.
+	flags.Workload, flags.Pod, flags.GPU = workload, pod, gpuFound && gpu
+	return flags, RightSizingFlags{Namespace: nsFound, Virtualization: virtFound, Workload: workloadFound, Pod: podFound, GPU: gpuFound}
 }

@@ -19,8 +19,13 @@ func TestRightSizingFlagsWithDefaults(t *testing.T) {
 		want   RightSizingFlags
 	}{
 		{
-			name: "all omitted turns every kind on",
+			name: "all omitted turns namespace family on and leaves GPU off",
 			want: RightSizingFlags{Namespace: true, Virtualization: true, Workload: true, Pod: true},
+		},
+		{
+			name:   "explicit GPU on",
+			stored: map[string]bool{"namespace": false, "virtualization": false, "workload": false, "pod": false, "gpu": true},
+			want:   RightSizingFlags{GPU: true},
 		},
 		{
 			// With the next case, every pair of kinds differs once, so a swapped field fails.
@@ -71,14 +76,15 @@ func TestRightSizingFlagsWithDefaults(t *testing.T) {
 			_, virt := tt.stored["virtualization"]
 			_, workload := tt.stored["workload"]
 			_, pod := tt.stored["pod"]
-			require.Equal(t, RightSizingFlags{Namespace: ns, Virtualization: virt, Workload: workload, Pod: pod}, found)
+			_, gpu := tt.stored["gpu"]
+			require.Equal(t, RightSizingFlags{Namespace: ns, Virtualization: virt, Workload: workload, Pod: pod, GPU: gpu}, found)
 		})
 	}
 }
 
 func TestRightSizingFlagsAnyEnabled(t *testing.T) {
 	require.False(t, RightSizingFlags{}.AnyEnabled())
-	for _, flags := range []RightSizingFlags{{Namespace: true}, {Virtualization: true}, {Workload: true}, {Pod: true}} {
+	for _, flags := range []RightSizingFlags{{Namespace: true}, {Virtualization: true}, {Workload: true}, {Pod: true}, {GPU: true}} {
 		require.True(t, flags.AnyEnabled(), "%+v", flags)
 	}
 }

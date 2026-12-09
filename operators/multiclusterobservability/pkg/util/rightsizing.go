@@ -10,5 +10,6 @@ const (
 	ADCKeyPlatformVirtualizationRightSizing = "platformVirtualizationRightSizing"
 	ADCKeyPlatformWorkloadRightSizing       = "platformWorkloadRightSizing"
 	ADCKeyPlatformPodRightSizing            = "platformPodRightSizing"
+	ADCKeyPlatformGPURightSizing            = "platformGPURightSizing"
 	ADCKeyRightSizingDelegated              = "rightSizingDelegated"
 )

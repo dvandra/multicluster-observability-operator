@@ -1964,6 +1964,7 @@ func TestMCOACleanupADCPreservation(t *testing.T) {
 			util.ADCKeyPlatformVirtualizationRightSizing,
 			util.ADCKeyPlatformWorkloadRightSizing,
 			util.ADCKeyPlatformPodRightSizing,
+			util.ADCKeyPlatformGPURightSizing,
 		}
 	)
 

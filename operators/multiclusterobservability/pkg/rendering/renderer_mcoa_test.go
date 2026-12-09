@@ -303,7 +303,7 @@ func TestRenderAddonDeploymentConfig(t *testing.T) {
 	instrV1alpha1 := mcoconfig.GetMCOASupportedCRDFQDN(mcoconfig.InstrumentationCRDName)
 	promV1alpha1 := mcoconfig.GetMCOASupportedCRDFQDN(mcoconfig.PrometheusAgentCRDName)
 
-	assert.Len(t, got.Spec.CustomizedVariables, 17)
+	assert.Len(t, got.Spec.CustomizedVariables, 18)
 	assert.Contains(t, got.Spec.CustomizedVariables, addonv1beta1.CustomizedVariable{Name: nameMetricsStorageInstanceSize, Value: "small"})
 	assert.Contains(t, got.Spec.CustomizedVariables, addonv1beta1.CustomizedVariable{Name: nameUserWorkloadLogsCollection, Value: clfV1})
 	assert.Contains(t, got.Spec.CustomizedVariables, addonv1beta1.CustomizedVariable{Name: namePlatformIncidentDetection, Value: uipluginsCRDFQDN})
@@ -321,6 +321,7 @@ func TestRenderAddonDeploymentConfig(t *testing.T) {
 	assert.Contains(t, got.Spec.CustomizedVariables, addonv1beta1.CustomizedVariable{Name: mcoutil.ADCKeyPlatformVirtualizationRightSizing, Value: "disabled"})
 	assert.Contains(t, got.Spec.CustomizedVariables, addonv1beta1.CustomizedVariable{Name: mcoutil.ADCKeyPlatformWorkloadRightSizing, Value: "enabled"})
 	assert.Contains(t, got.Spec.CustomizedVariables, addonv1beta1.CustomizedVariable{Name: mcoutil.ADCKeyPlatformPodRightSizing, Value: "enabled"})
+	assert.Contains(t, got.Spec.CustomizedVariables, addonv1beta1.CustomizedVariable{Name: mcoutil.ADCKeyPlatformGPURightSizing, Value: "disabled"})
 
 	for _, workload := range []bool{false, true} {
 		for _, pod := range []bool{false, true} {
@@ -1203,5 +1204,9 @@ func TestRightSizingEnabledIncludesWorkloadAndPod(t *testing.T) {
 	assert.False(t, RightSizingEnabled(cr))
 
 	cr.Spec.Capabilities.Platform.Analytics.PodRightSizingRecommendation.Enabled = true
+	assert.True(t, RightSizingEnabled(cr))
+
+	cr.Spec.Capabilities.Platform.Analytics.PodRightSizingRecommendation.Enabled = false
+	cr.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled = true
 	assert.True(t, RightSizingEnabled(cr))
 }

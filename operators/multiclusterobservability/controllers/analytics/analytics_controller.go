@@ -189,14 +189,15 @@ func (r *AnalyticsReconciler) ensureRightSizingDefaults(ctx context.Context, ins
 	flags, found := rsutility.RightSizingFlagsWithDefaults(u)
 
 	// Only patch if at least one field is missing
-	if !found.Namespace || !found.Virtualization || !found.Workload || !found.Pod {
+	if !found.Namespace || !found.Virtualization || !found.Workload || !found.Pod || !found.GPU {
 		// Namespace and virtualization default to true; workload and pod use the
-		// values resolved above (inherited from namespace).
+		// values resolved above (inherited from namespace). GPU stays off unless set.
 		analytics := map[string]any{
 			"namespaceRightSizingRecommendation":      map[string]any{"enabled": flags.Namespace},
 			"virtualizationRightSizingRecommendation": map[string]any{"enabled": flags.Virtualization},
 			"workloadRightSizingRecommendation":       map[string]any{"enabled": flags.Workload},
 			"podRightSizingRecommendation":            map[string]any{"enabled": flags.Pod},
+			"gpuRightSizingRecommendation":            map[string]any{"enabled": flags.GPU},
 		}
 		patchData := map[string]any{
 			"spec": map[string]any{
@@ -217,7 +218,7 @@ func (r *AnalyticsReconciler) ensureRightSizingDefaults(ctx context.Context, ins
 			return instance, fmt.Errorf("failed to persist default analytics right-sizing flags: %w", err)
 		}
 		reqLogger.Info("Persisted missing right-sizing defaults",
-			"workload", flags.Workload, "pod", flags.Pod)
+			"workload", flags.Workload, "pod", flags.Pod, "gpu", flags.GPU)
 
 		// Apply defaults directly to the in-memory instance so downstream callers
 		// see updated values even if the informer cache is stale.
@@ -235,6 +236,7 @@ func (r *AnalyticsReconciler) ensureRightSizingDefaults(ctx context.Context, ins
 		}
 		instance.Spec.Capabilities.Platform.Analytics.WorkloadRightSizingRecommendation.Enabled = flags.Workload
 		instance.Spec.Capabilities.Platform.Analytics.PodRightSizingRecommendation.Enabled = flags.Pod
+		instance.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled = flags.GPU
 	}
 	return instance, nil
 }
@@ -266,6 +268,7 @@ func (r *AnalyticsReconciler) syncRightSizingStateToADC(ctx context.Context, ins
 	virtValue := valueDisabled
 	workloadValue := valueDisabled
 	podValue := valueDisabled
+	gpuValue := valueDisabled
 	if delegatingToMCOA {
 		delegatedValue = "true"
 		// When delegating to MCOA, sync the MCO CR's actual right-sizing state
@@ -281,6 +284,9 @@ func (r *AnalyticsReconciler) syncRightSizingStateToADC(ctx context.Context, ins
 			}
 			if instance.Spec.Capabilities.Platform.Analytics.PodRightSizingRecommendation.Enabled {
 				podValue = valueEnabled
+			}
+			if instance.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled {
+				gpuValue = valueEnabled
 			}
 		}
 	}
@@ -304,6 +310,7 @@ func (r *AnalyticsReconciler) syncRightSizingStateToADC(ctx context.Context, ins
 		{Name: util.ADCKeyPlatformVirtualizationRightSizing, Value: virtValue},
 		{Name: util.ADCKeyPlatformWorkloadRightSizing, Value: workloadValue},
 		{Name: util.ADCKeyPlatformPodRightSizing, Value: podValue},
+		{Name: util.ADCKeyPlatformGPURightSizing, Value: gpuValue},
 	}
 
 	needsUpdate := false
@@ -324,11 +331,11 @@ func (r *AnalyticsReconciler) syncRightSizingStateToADC(ctx context.Context, ins
 		if delegatingToMCOA {
 			reqLogger.Info("rs - syncing right-sizing state to ADC for MCOA delegation",
 				"delegated", delegatedValue, "namespace", nsValue, "virtualization", virtValue,
-				"workload", workloadValue, "pod", podValue)
+				"workload", workloadValue, "pod", podValue, "gpu", gpuValue)
 		} else {
 			reqLogger.V(1).Info("rs - syncing disabled state to ADC before MCO cleanup",
 				"delegated", delegatedValue, "namespace", nsValue, "virtualization", virtValue,
-				"workload", workloadValue, "pod", podValue)
+				"workload", workloadValue, "pod", podValue, "gpu", gpuValue)
 		}
 		if err := r.Client.Update(ctx, adc); err != nil {
 			return fmt.Errorf("failed to update AddOnDeploymentConfig: %w", err)

@@ -344,6 +344,11 @@ func (r *MCORenderer) renderAddonDeploymentConfig(
 			} else {
 				appendCustomVar(aodc, mcoutil.ADCKeyPlatformPodRightSizing, "disabled")
 			}
+			if cs.Platform.Analytics.GPURightSizingRecommendation.Enabled {
+				appendCustomVar(aodc, mcoutil.ADCKeyPlatformGPURightSizing, "enabled")
+			} else {
+				appendCustomVar(aodc, mcoutil.ADCKeyPlatformGPURightSizing, "disabled")
+			}
 		}
 
 		if cs.UserWorkloads != nil {
@@ -446,8 +451,8 @@ func (r *MCORenderer) renderMCOATemplates(
 }
 
 // RightSizingEnabled reports whether any right-sizing feature is active.
-// It ORs namespace, virtualization, workload, and pod switches so MCOA stays
-// deployed when only an independent workload or pod recommendation is on.
+// It ORs namespace, virtualization, workload, pod, and GPU switches so MCOA stays
+// deployed when only an independent recommendation is on.
 func RightSizingEnabled(cr *obv1beta2.MultiClusterObservability) bool {
 	if cr.Spec.Capabilities == nil || cr.Spec.Capabilities.Platform == nil {
 		return false
@@ -455,7 +460,8 @@ func RightSizingEnabled(cr *obv1beta2.MultiClusterObservability) bool {
 	return cr.Spec.Capabilities.Platform.Analytics.NamespaceRightSizingRecommendation.Enabled ||
 		cr.Spec.Capabilities.Platform.Analytics.VirtualizationRightSizingRecommendation.Enabled ||
 		cr.Spec.Capabilities.Platform.Analytics.WorkloadRightSizingRecommendation.Enabled ||
-		cr.Spec.Capabilities.Platform.Analytics.PodRightSizingRecommendation.Enabled
+		cr.Spec.Capabilities.Platform.Analytics.PodRightSizingRecommendation.Enabled ||
+		cr.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled
 }
 
 // MCOAEnabled returns true if any non-right-sizing MCOA capability is enabled.

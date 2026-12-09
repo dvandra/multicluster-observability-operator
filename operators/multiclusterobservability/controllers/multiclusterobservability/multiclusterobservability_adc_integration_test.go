@@ -78,6 +78,7 @@ func TestIntegrationRefreshKeptADC(t *testing.T) {
 		util.ADCKeyPlatformVirtualizationRightSizing,
 		util.ADCKeyPlatformWorkloadRightSizing,
 		util.ADCKeyPlatformPodRightSizing,
+		util.ADCKeyPlatformGPURightSizing,
 	}
 	adcKey := types.NamespacedName{Name: config.MultiClusterObservabilityAddon, Namespace: namespace}
 
@@ -93,6 +94,7 @@ func TestIntegrationRefreshKeptADC(t *testing.T) {
 							VirtualizationRightSizingRecommendation: rs,
 							WorkloadRightSizingRecommendation:       rs,
 							PodRightSizingRecommendation:            rs,
+							GPURightSizingRecommendation:            rs,
 						},
 					},
 				},
