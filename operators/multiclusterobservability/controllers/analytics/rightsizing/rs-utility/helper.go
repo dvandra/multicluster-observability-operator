@@ -25,8 +25,8 @@ func (f RightSizingFlags) AnyEnabled() bool {
 	return f.Namespace || f.Virtualization || f.Workload || f.Pod || f.GPU
 }
 
-// RightSizingFlagsWithDefaults reads the flags from the raw MCO CR: omitted namespace and virtualization flags are on,
-// omitted workload and pod flags follow namespace, and an omitted GPU flag stays off.
+// RightSizingFlagsWithDefaults reads the flags from the raw MCO CR: omitted namespace,
+// virtualization, and GPU flags are on, and omitted workload and pod flags follow namespace.
 // found reports which flags the CR sets.
 func RightSizingFlagsWithDefaults(u *unstructured.Unstructured) (flags, found RightSizingFlags) {
 	enabled := func(field string) (bool, bool) {
@@ -47,8 +47,7 @@ func RightSizingFlagsWithDefaults(u *unstructured.Unstructured) (flags, found Ri
 	if !podFound {
 		pod = flags.Namespace
 	}
-	// GPU stays off unless the CR sets it. Recording GPU rules on every spoke
-	// is only useful where accelerators are installed.
-	flags.Workload, flags.Pod, flags.GPU = workload, pod, gpuFound && gpu
+	// An omitted GPU flag is on, independent of the namespace switch. Explicit false stays off.
+	flags.Workload, flags.Pod, flags.GPU = workload, pod, !gpuFound || gpu
 	return flags, RightSizingFlags{Namespace: nsFound, Virtualization: virtFound, Workload: workloadFound, Pod: podFound, GPU: gpuFound}
 }

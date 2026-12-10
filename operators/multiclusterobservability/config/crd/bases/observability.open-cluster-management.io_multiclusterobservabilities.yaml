@@ -10817,8 +10817,8 @@ spec:
                           gpuRightSizingRecommendation:
                             description: |-
                               GPURightSizingRecommendation controls GPU utilization right-sizing.
-                              When omitted, the controller persists enabled=false. GPU does not inherit
-                              the namespace switch.
+                              When omitted, the controller persists enabled=true. GPU does not follow
+                              the namespace switch. Set enabled=false to turn it off.
                             properties:
                               enabled:
                                 description: Enabled defines a flag to enable/disable

@@ -204,9 +204,8 @@ type PlatformAnalyticsSpec struct {
 	PodRightSizingRecommendation PlatformRightSizingRecommendationSpec `json:"podRightSizingRecommendation,omitempty"`
 
 	// GPURightSizingRecommendation controls GPU utilization right-sizing.
-	// When omitted, the controller persists enabled=false. GPU does not inherit
-	// the namespace switch, so existing hubs do not start GPU recording rules
-	// until this field is turned on.
+	// When omitted, the controller persists enabled=true. GPU does not follow
+	// the namespace switch. Set enabled=false to turn it off.
 	//
 	// +optional
 	// +kubebuilder:validation:Optional

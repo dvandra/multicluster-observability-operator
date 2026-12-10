@@ -168,7 +168,7 @@ func (r *AnalyticsReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
 }
 
 // ensureRightSizingDefaults persists omitted right-sizing enablement flags on the MCO CR.
-// Namespace and virtualization default to true when absent. Workload and pod take a
+// Namespace, virtualization, and GPU default to true when absent. Workload and pod take a
 // one-time default from the effective namespace value (or true when namespace is also
 // omitted), then the resolved values are written into the CR so later namespace
 // toggles do not silently change them. Explicit false values are never overwritten.
@@ -190,8 +190,8 @@ func (r *AnalyticsReconciler) ensureRightSizingDefaults(ctx context.Context, ins
 
 	// Only patch if at least one field is missing
 	if !found.Namespace || !found.Virtualization || !found.Workload || !found.Pod || !found.GPU {
-		// Namespace and virtualization default to true; workload and pod use the
-		// values resolved above (inherited from namespace). GPU stays off unless set.
+		// Namespace, virtualization, and GPU default to true. Workload and pod use the
+		// values resolved above (inherited from namespace).
 		analytics := map[string]any{
 			"namespaceRightSizingRecommendation":      map[string]any{"enabled": flags.Namespace},
 			"virtualizationRightSizingRecommendation": map[string]any{"enabled": flags.Virtualization},

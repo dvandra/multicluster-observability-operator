@@ -112,7 +112,7 @@ func TestEnsureRightSizingDefaultsAddsMissingFlags(t *testing.T) {
 	require.True(t, analytics.VirtualizationRightSizingRecommendation.Enabled)
 	require.True(t, analytics.WorkloadRightSizingRecommendation.Enabled)
 	require.True(t, analytics.PodRightSizingRecommendation.Enabled)
-	require.False(t, analytics.GPURightSizingRecommendation.Enabled)
+	require.True(t, analytics.GPURightSizingRecommendation.Enabled)
 
 	persisted := &mcov1beta2.MultiClusterObservability{}
 	err = c.Get(context.TODO(), types.NamespacedName{Name: mco.GetName()}, persisted)
@@ -121,7 +121,7 @@ func TestEnsureRightSizingDefaultsAddsMissingFlags(t *testing.T) {
 	require.True(t, persisted.Spec.Capabilities.Platform.Analytics.VirtualizationRightSizingRecommendation.Enabled)
 	require.True(t, persisted.Spec.Capabilities.Platform.Analytics.WorkloadRightSizingRecommendation.Enabled)
 	require.True(t, persisted.Spec.Capabilities.Platform.Analytics.PodRightSizingRecommendation.Enabled)
-	require.False(t, persisted.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled)
+	require.True(t, persisted.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled)
 }
 
 func TestEnsureRightSizingDefaultsPreservesExistingValue(t *testing.T) {
@@ -154,7 +154,7 @@ func TestEnsureRightSizingDefaultsPreservesExistingValue(t *testing.T) {
 		"absent field must default to true")
 	require.True(t, updated.Spec.Capabilities.Platform.Analytics.WorkloadRightSizingRecommendation.Enabled)
 	require.True(t, updated.Spec.Capabilities.Platform.Analytics.PodRightSizingRecommendation.Enabled)
-	require.False(t, updated.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled)
+	require.True(t, updated.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled)
 }
 
 func TestAnalyticsReconciler_FeatureEnabled(t *testing.T) {
@@ -902,7 +902,7 @@ func TestIndependentRightSizingDefaultsAndADC(t *testing.T) {
 					require.NoError(t, err)
 					require.Equal(t, tt.wantWorkload, updated.Spec.Capabilities.Platform.Analytics.WorkloadRightSizingRecommendation.Enabled)
 					require.Equal(t, tt.wantPod, updated.Spec.Capabilities.Platform.Analytics.PodRightSizingRecommendation.Enabled)
-					require.False(t, updated.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled)
+					require.True(t, updated.Spec.Capabilities.Platform.Analytics.GPURightSizingRecommendation.Enabled)
 					// After the first reconcile the controller has persisted these
 					// values; keep them visible to later unstructured Gets.
 					preserved["workloadRightSizingRecommendation"] = ptr.To(tt.wantWorkload)
@@ -924,7 +924,7 @@ func TestIndependentRightSizingDefaultsAndADC(t *testing.T) {
 						util.ADCKeyPlatformNamespaceRightSizing: tt.ns == nil || *tt.ns,
 						util.ADCKeyPlatformWorkloadRightSizing:  tt.wantWorkload,
 						util.ADCKeyPlatformPodRightSizing:       tt.wantPod,
-						util.ADCKeyPlatformGPURightSizing:       false,
+						util.ADCKeyPlatformGPURightSizing:       true,
 					} {
 						want := "disabled"
 						if delegated && enabled {

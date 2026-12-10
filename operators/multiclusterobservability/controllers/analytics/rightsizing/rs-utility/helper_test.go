@@ -19,8 +19,8 @@ func TestRightSizingFlagsWithDefaults(t *testing.T) {
 		want   RightSizingFlags
 	}{
 		{
-			name: "all omitted turns namespace family on and leaves GPU off",
-			want: RightSizingFlags{Namespace: true, Virtualization: true, Workload: true, Pod: true},
+			name: "all omitted turns namespace, virtualization, workload, pod, and GPU on",
+			want: RightSizingFlags{Namespace: true, Virtualization: true, Workload: true, Pod: true, GPU: true},
 		},
 		{
 			name:   "explicit GPU on",
@@ -28,40 +28,45 @@ func TestRightSizingFlagsWithDefaults(t *testing.T) {
 			want:   RightSizingFlags{GPU: true},
 		},
 		{
+			name:   "explicit GPU off",
+			stored: map[string]bool{"namespace": true, "virtualization": true, "workload": true, "pod": true, "gpu": false},
+			want:   RightSizingFlags{Namespace: true, Virtualization: true, Workload: true, Pod: true},
+		},
+		{
 			// With the next case, every pair of kinds differs once, so a swapped field fails.
 			name:   "all set, first mix",
 			stored: map[string]bool{"namespace": true, "virtualization": false, "workload": false, "pod": true},
-			want:   RightSizingFlags{Namespace: true, Pod: true},
+			want:   RightSizingFlags{Namespace: true, Pod: true, GPU: true},
 		},
 		{
 			name:   "all set, second mix",
 			stored: map[string]bool{"namespace": true, "virtualization": false, "workload": true, "pod": false},
-			want:   RightSizingFlags{Namespace: true, Workload: true},
+			want:   RightSizingFlags{Namespace: true, Workload: true, GPU: true},
 		},
 		{
 			name:   "omitted workload and pod follow namespace off",
 			stored: map[string]bool{"namespace": false, "virtualization": true},
-			want:   RightSizingFlags{Virtualization: true},
+			want:   RightSizingFlags{Virtualization: true, GPU: true},
 		},
 		{
 			name:   "omitted namespace is on",
 			stored: map[string]bool{"virtualization": false, "workload": false, "pod": false},
-			want:   RightSizingFlags{Namespace: true},
+			want:   RightSizingFlags{Namespace: true, GPU: true},
 		},
 		{
 			name:   "omitted virtualization is on",
 			stored: map[string]bool{"namespace": false, "workload": false, "pod": false},
-			want:   RightSizingFlags{Virtualization: true},
+			want:   RightSizingFlags{Virtualization: true, GPU: true},
 		},
 		{
 			name:   "omitted workload follows namespace on",
 			stored: map[string]bool{"namespace": true, "virtualization": false, "pod": false},
-			want:   RightSizingFlags{Namespace: true, Workload: true},
+			want:   RightSizingFlags{Namespace: true, Workload: true, GPU: true},
 		},
 		{
 			name:   "omitted pod follows namespace, not workload",
 			stored: map[string]bool{"namespace": false, "virtualization": false, "workload": true},
-			want:   RightSizingFlags{Workload: true},
+			want:   RightSizingFlags{Workload: true, GPU: true},
 		},
 	}
 	for _, tt := range tests {
